@@ -60,7 +60,7 @@
 
           devShells.default = pkgs.haskellPackages.shellFor {
             packages = hpkgs: [
-              (hpkgs.callCabal2nix "bigwave" ./. { })
+              (hpkgs.callCabal2nix "bigwave" ./packages/bigwave { })
             ];
 
             inherit nativeBuildInputs buildInputs;
