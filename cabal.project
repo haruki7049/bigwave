@@ -1,0 +1,4 @@
+packages:
+  ./packages/bigwave
+  ./packages/bigwave-wav
+  ./packages/example-sine-wave

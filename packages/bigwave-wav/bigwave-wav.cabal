@@ -1,0 +1,35 @@
+cabal-version: 3.14
+name: bigwave-wav
+version: 0.1.0.0
+synopsis: WAV encoder of bigwave
+license: MIT
+license-file: LICENSE
+author: haruki7049
+maintainer: tontonkirikiri@gmail.com
+category: Sound
+build-type: Simple
+
+library
+  exposed-modules: Bigwave.Wav
+  build-depends:
+    base >=4.18 && <5,
+    bytestring,
+    vector,
+
+  hs-source-dirs: src
+  ghc-options: -Wall
+  default-language: Haskell2010
+
+test-suite tests
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  build-depends:
+    base,
+    bigwave-wav,
+    bytestring,
+    hspec,
+    vector,
+
+  hs-source-dirs: test
+  ghc-options: -Wall
+  default-language: Haskell2010

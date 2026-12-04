@@ -1,0 +1,48 @@
+cabal-version: 3.14
+name: bigwave
+version: 0.1.0.0
+synopsis: Audio processing library which generates WAV files at build time
+license: MIT
+license-file: LICENSE
+author: haruki7049
+maintainer: tontonkirikiri@gmail.com
+category: Sound
+build-type: Simple
+
+library
+  exposed-modules:
+    Bigwave
+    Bigwave.Hooks
+
+  build-depends:
+    base >=4.18 && <5,
+    bigwave-wav,
+    bytestring,
+    Cabal >=3.18 && <3.19,
+    Cabal-hooks >=3.18 && <3.19,
+    Cabal-syntax >=3.18 && <3.19,
+    directory,
+    filepath,
+    process,
+    vector,
+
+  hs-source-dirs: src
+  ghc-options: -Wall
+  default-language: Haskell2010
+
+test-suite tests
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  build-depends:
+    base,
+    bigwave,
+    bytestring,
+    directory,
+    filepath,
+    hspec,
+    temporary,
+    vector,
+
+  hs-source-dirs: test
+  ghc-options: -Wall
+  default-language: Haskell2010
