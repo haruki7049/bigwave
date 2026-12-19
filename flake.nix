@@ -1,7 +1,7 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    flake-compat.url = "github:edolstra/flake-compat";
+    haskell-flake.url = "github:srid/haskell-flake";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -23,6 +23,7 @@
 
       imports = [
         inputs.treefmt-nix.flakeModule
+        inputs.haskell-flake.flakeModule
       ];
 
       perSystem =
@@ -33,34 +34,15 @@
           ...
         }:
         let
-          haskellPackages = pkgs.haskellPackages.extend (
-            final: _: {
-              bigwave = final.callCabal2nix "bigwave" ./packages/bigwave { };
-              bigwave-wav = final.callCabal2nix "bigwave-wav" ./packages/bigwave-wav { };
-              sine-wave = final.callCabal2nix "sine-wave" ./packages/example-sine-wave { };
-            }
-          );
-
           nativeBuildInputs = [
             pkgs.nil # Nix LSP
-            pkgs.haskellPackages.cabal-install # Cabal build tool for Haskell
-            pkgs.haskellPackages.haskell-language-server # Haskell LSP
           ];
-
-          buildInputs = [ ];
         in
         {
-          packages = {
-            inherit (haskellPackages) bigwave bigwave-wav sine-wave;
-            default = haskellPackages.bigwave;
-          };
-
-          # Build every package, run its test suite, and verify the WAV file which
-          # sine-wave generates at build time.
-          checks =
-            lib.mapAttrs' (n: v: lib.nameValuePair "build-${n}" v) (removeAttrs self'.packages [ "default" ])
-            // {
-              sine-wave-output = pkgs.runCommand "sine-wave-output" { nativeBuildInputs = [ pkgs.sox ]; } ''
+          # Verify the WAV file which sine-wave generates at build time
+          checks.sine-wave-output =
+            pkgs.runCommand "sine-wave-output" { nativeBuildInputs = [ pkgs.sox ]; }
+              ''
                 wav=$(find ${self'.packages.sine-wave}/share -name sample.wav)
                 test "$(soxi -r "$wav")" = 44100
                 test "$(soxi -c "$wav")" = 1
@@ -72,7 +54,6 @@
                 grep -Eq '^Rough +frequency: +(439|440)$' stat.txt
                 touch $out
               '';
-            };
 
           treefmt = {
             projectRootFile = ".git/config";
@@ -95,14 +76,17 @@
             programs.shellcheck.enable = true;
           };
 
-          devShells.default = haskellPackages.shellFor {
-            packages = hpkgs: [
-              hpkgs.bigwave
-              hpkgs.bigwave-wav
-              hpkgs.sine-wave
-            ];
+          haskellProjects.default = {
+            basePackages = pkgs.haskell.packages.ghc912;
 
-            inherit nativeBuildInputs buildInputs;
+            devShell = {
+              enable = true;
+              hoogle = true;
+
+              mkShellArgs = {
+                inherit nativeBuildInputs;
+              };
+            };
           };
         };
     };
