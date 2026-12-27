@@ -63,13 +63,16 @@
 
             # Haskell
             programs.ormolu.enable = true;
-            programs.cabal-gild.enable = true;
+            programs.cabal-fmt.enable = true;
+            programs.hlint.enable = true;
 
             # GitHub Actions
             programs.actionlint.enable = true;
 
             # Markdown
             programs.mdformat.enable = true;
+            # Keep the YAML front matter of agent skills (SKILL.md) intact
+            programs.mdformat.plugins = ps: [ ps.mdformat-frontmatter ];
 
             # Shell Scripts
             programs.shfmt.enable = true;

@@ -50,7 +50,7 @@ main = hspec $ describe "encodeWav Pcm16" $ do
 
   it "rejects infinities" $ do
     dataBytes [1 / 0] `shouldBe` Left (NonFiniteSample 0)
-    dataBytes [-1 / 0] `shouldBe` Left (NonFiniteSample 0)
+    dataBytes [-(1 / 0)] `shouldBe` Left (NonFiniteSample 0)
 
   it "accepts Float samples" $
     encodeWav Pcm16 44100 1 (U.fromList [0.75 :: Float])
